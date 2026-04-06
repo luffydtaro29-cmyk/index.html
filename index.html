@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anime Hub Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white"><header class="p-4 bg-gray-800 flex justify-between items-center">
+  <h1 class="text-2xl font-bold">🔥 Anime Hub Pro</h1>
+  <input id="search" type="text" placeholder="Search anime..." class="p-2 rounded bg-gray-700">
+</header><main class="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="animeGrid"></main><!-- Modal --><div id="modal" class="fixed inset-0 bg-black bg-opacity-80 hidden items-center justify-center">
+  <div class="bg-gray-800 p-4 rounded-2xl w-11/12 md:w-2/3">
+    <button onclick="closeModal()" class="mb-2 bg-red-500 px-3 py-1 rounded">Close</button>
+    <h2 id="episodeTitle" class="mb-2"></h2>
+    <iframe id="player" class="w-full h-96" src="" allowfullscreen></iframe>
+  </div>
+</div><script>
+const animeList = [
+  {
+    name: "One Piece",
+    image: "https://upload.wikimedia.org/wikipedia/en/6/6f/One_Piece_Logo.svg",
+    episodes: [
+      { title: "Episode 1", video: "https://www.youtube.com/embed/S8_YwFLCh4U" },
+      { title: "Episode 2", video: "https://www.youtube.com/embed/S8_YwFLCh4U" }
+    ]
+  },
+  {
+    name: "Naruto",
+    image: "https://upload.wikimedia.org/wikipedia/en/2/2c/Naruto_logo.svg",
+    episodes: [
+      { title: "Episode 1", video: "https://www.youtube.com/embed/-G9BqkgZXRA" }
+    ]
+  }
+];
+
+const grid = document.getElementById("animeGrid");
+
+function displayAnime(list) {
+  grid.innerHTML = "";
+  list.forEach(anime => {
+    const card = document.createElement("div");
+    card.className = "bg-gray-800 rounded-2xl overflow-hidden cursor-pointer hover:scale-105 transition";
+
+    const isFav = getFavorites().includes(anime.name);
+
+    card.innerHTML = `
+      <img src="${anime.image}" class="w-full h-48 object-cover">
+      <div class="p-3">
+        <h2 class="text-lg font-semibold">${anime.name}</h2>
+        <button class="mt-2 text-sm ${isFav ? 'text-yellow-400' : 'text-gray-400'}" onclick="toggleFav(event, '${anime.name}')">★ Favorite</button>
+      </div>
+    `;
+
+    card.onclick = () => showEpisodes(anime);
+    grid.appendChild(card);
+  });
+}
+
+function showEpisodes(anime) {
+  grid.innerHTML = "";
+  anime.episodes.forEach(ep => {
+    const epCard = document.createElement("div");
+    epCard.className = "bg-gray-800 p-4 rounded-xl cursor-pointer hover:bg-gray-700";
+    epCard.innerText = ep.title;
+    epCard.onclick = () => openModal(ep.video, anime.name + ' - ' + ep.title);
+    grid.appendChild(epCard);
+  });
+}
+
+function openModal(video, title) {
+  document.getElementById("modal").classList.remove("hidden");
+  document.getElementById("player").src = video;
+  document.getElementById("episodeTitle").innerText = title;
+
+  localStorage.setItem("lastWatched", JSON.stringify({ video, title }));
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+  document.getElementById("player").src = "";
+}
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites") || "[]");
+}
+
+function toggleFav(e, name) {
+  e.stopPropagation();
+  let favs = getFavorites();
+  if (favs.includes(name)) {
+    favs = favs.filter(f => f !== name);
+  } else {
+    favs.push(name);
+  }
+  localStorage.setItem("favorites", JSON.stringify(favs));
+  displayAnime(animeList);
+}
+
+// Search
+ document.getElementById("search").addEventListener("input", (e) => {
+  const value = e.target.value.toLowerCase();
+  const filtered = animeList.filter(a => a.name.toLowerCase().includes(value));
+  displayAnime(filtered);
+});
+
+// Continue Watching
+window.onload = () => {
+  const last = JSON.parse(localStorage.getItem("lastWatched"));
+  if (last) {
+    openModal(last.video, "Continue: " + last.title);
+  }
+};
+
+// Init
+ displayAnime(animeList);
+</script></body>
+</html>
